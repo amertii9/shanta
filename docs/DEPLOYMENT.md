@@ -4,7 +4,7 @@
 
 | Component | Folder | Host | Project / URL |
 | --- | --- | --- | --- |
-| User Service Portal | `frontend/` | Vercel | `shanta` (`https://shanta-sira.vercel.app`) |
+| User Service Portal | `frontend/` | Vercel | `shanta` (`https://shantaa.vercel.app`) |
 | Admin Control Center | `admin-frontend/` | Vercel | `shanta-admin` (`https://shanta-admin.vercel.app`) |
 | Go (Gin) API | `backend/` | Render / Railway / Fly.io (`backend/Dockerfile` + `render.yaml`) | Set as `VITE_API_BASE_URL` on Vercel |
 | Database | MongoDB | MongoDB Atlas | Set as `MONGO_URI` on backend host |

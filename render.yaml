@@ -26,4 +26,4 @@ services:
       - key: ADMIN_FULL_NAME
         value: Shanta Admin
       - key: ALLOWED_ORIGINS
-        value: https://shanta-sira.vercel.app,https://shanta-admin.vercel.app
+        value: https://shantaa.vercel.app,https://shanta-admin.vercel.app
