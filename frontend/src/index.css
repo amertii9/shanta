@@ -60,7 +60,9 @@
     background-color: rgb(var(--dash-canvas));
     overflow-x: clip;
     overscroll-behavior-x: none;
+    touch-action: manipulation;
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -110,15 +112,7 @@
       background-color 180ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* Prevent iOS Safari from auto-zooming on focused form inputs */
-  @media (max-width: 767px) {
-    input,
-    select,
-    textarea {
-      font-size: 16px;
-    }
-  }
-
+  /* Keep unlayered mobile overrides below so they win over Tailwind text-sm/text-xs utilities */
   .overflow-x-auto {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
@@ -169,13 +163,21 @@
     }
   }
 
-  button:not(:disabled):active {
-    scale: 0.96;
-    filter: brightness(1.1);
+  @media (hover: hover) {
+    button:not(:disabled):hover {
+      filter: brightness(1.06);
+    }
+
+    button:not(:disabled):active {
+      scale: 0.98;
+      filter: brightness(1.08);
+    }
   }
 
   @media (hover: none), (pointer: coarse) {
     button:not(:disabled):active {
+      scale: 1 !important;
+      transform: none !important;
       box-shadow: 0 0 0 3px rgba(108, 114, 255, 0.22);
     }
   }
@@ -208,6 +210,32 @@
 
 .dash-sheen-active {
   animation: dash-sheen-sweep 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Unlayered mobile zoom-lock rules (override Tailwind utility classes like text-sm/text-xs) */
+@media (max-width: 1023px), (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dash-tap-pop {
+    animation: none !important;
+  }
+
+  button:not(:disabled),
+  a {
+    scale: 1 !important;
+  }
 }
 
 @layer utilities {
