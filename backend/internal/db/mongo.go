@@ -13,8 +13,8 @@ import (
 	"github.com/shopspring/decimal"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	mongo "shanta-sira/backend/internal/pgstore"
+	"shanta-sira/backend/internal/pgstore/options"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -41,23 +41,45 @@ const (
 	ColOrderNotes          = "order_notes"
 )
 
-// Connect establishes the MongoDB connection, creates indexes, and seeds initial records.
+// Connect establishes the PostgreSQL connection (via pgstore), creates indexes, and seeds initial records.
 func Connect(ctx context.Context, cfg *config.Config) (*mongo.Client, *mongo.Database, error) {
-	clientOpts := options.Client().ApplyURI(cfg.MongoURI).SetConnectTimeout(10 * time.Second)
-	client, err := mongo.Connect(ctx, clientOpts)
-	if err != nil {
-		return nil, nil, fmt.Errorf("mongo connect: %w", err)
+	connStr := cfg.DatabaseURL
+	if connStr == "" {
+		return nil, nil, fmt.Errorf("DATABASE_URL is required (PostgreSQL / Neon)")
 	}
-	if err := client.Ping(ctx, nil); err != nil {
-		return nil, nil, fmt.Errorf("mongo ping: %w", err)
+	client, err := mongo.Connect(ctx, connStr)
+	if err != nil {
+		return nil, nil, fmt.Errorf("postgres connect: %w", err)
 	}
 
 	database := client.Database(cfg.MongoDB)
-	if err := ensureIndexes(ctx, database); err != nil {
-		return nil, nil, fmt.Errorf("ensure indexes: %w", err)
+	// Fast path: if schema and seeded admin already exist, skip DDL completely for instant cold starts.
+	var initialized bool
+	if err := database.Pool().QueryRow(ctx, `SELECT to_regclass('public.users') IS NOT NULL AND to_regclass('public.shanta_uploads') IS NOT NULL AND to_regclass('public.order_notes') IS NOT NULL AND EXISTS (SELECT 1 FROM users)`).Scan(&initialized); err == nil && initialized {
+		database.MarkEnsured(
+			ColUsers, ColTrips, ColCustomers, ColPackages, ColPayments,
+			ColExpenses, ColExpenseCategories, ColBankAccounts, ColCashAccounts,
+			ColCurrencyExchanges, ColExchangeRates, ColProducts, ColProductPurchases,
+			ColInventory, ColSales, ColExpenseAllocations, ColFinancialTx,
+			ColAuditLogs, ColOrderNotes,
+		)
+		return client, database, nil
 	}
-	if err := seedInitialData(ctx, database, cfg); err != nil {
-		return nil, nil, fmt.Errorf("seed initial data: %w", err)
+
+	// Serialize first-time bootstrap DDL + seeding using a session lock inside one short tx.
+	if err := database.WithAdvisoryLock(ctx, 73849201, func() error {
+		if err := ensureIndexes(ctx, database); err != nil {
+			return fmt.Errorf("ensure indexes: %w", err)
+		}
+		if err := database.EnsureUploadsTable(ctx); err != nil {
+			return fmt.Errorf("ensure uploads table: %w", err)
+		}
+		if err := seedInitialData(ctx, database, cfg); err != nil {
+			return fmt.Errorf("seed initial data: %w", err)
+		}
+		return nil
+	}); err != nil {
+		return nil, nil, err
 	}
 	return client, database, nil
 }

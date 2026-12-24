@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"shanta-sira/backend/internal/config"
 	"shanta-sira/backend/internal/handlers"
@@ -12,7 +13,7 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-	"go.mongodb.org/mongo-driver/mongo"
+	mongo "shanta-sira/backend/internal/pgstore"
 )
 
 // NewRouter builds and returns the configured Gin engine with all API routes.
@@ -30,7 +31,20 @@ func NewRouter(cfg *config.Config, database *mongo.Database) *gin.Engine {
 
 	_ = os.MkdirAll(cfg.UploadDir, 0o755)
 	_ = os.MkdirAll(cfg.BackupDir, 0o755)
-	r.Static("/uploads", filepath.Clean(cfg.UploadDir))
+	r.GET("/uploads/*filepath", func(c *gin.Context) {
+		relPath := "/uploads" + c.Param("filepath")
+		if contentType, data, err := database.GetUpload(c.Request.Context(), relPath); err == nil {
+			c.Data(http.StatusOK, contentType, data)
+			return
+		}
+		clean := filepath.Clean(strings.TrimPrefix(c.Param("filepath"), "/"))
+		if clean == "." || strings.HasPrefix(clean, "..") {
+			c.Status(http.StatusNotFound)
+			return
+		}
+		diskPath := filepath.Join(filepath.Clean(cfg.UploadDir), clean)
+		c.File(diskPath)
+	})
 
 	auditSvc := services.NewAuditService(database)
 	ledgerSvc := services.NewLedgerService(database)
@@ -39,7 +53,7 @@ func NewRouter(cfg *config.Config, database *mongo.Database) *gin.Engine {
 	tripH := handlers.NewTripHandler(database, ledgerSvc, auditSvc)
 	finH := handlers.NewFinanceHandler(database, ledgerSvc, auditSvc)
 	dashH := handlers.NewDashboardHandler(database)
-	uploadH := handlers.NewUploadHandler(cfg)
+	uploadH := handlers.NewUploadHandler(cfg, database)
 	expH := handlers.NewExpenseHandler(database, ledgerSvc, auditSvc)
 	custH := handlers.NewCustomerHandler(database, cfg, auditSvc)
 	pkgH := handlers.NewPackageHandler(database, ledgerSvc, auditSvc)
@@ -51,7 +65,7 @@ func NewRouter(cfg *config.Config, database *mongo.Database) *gin.Engine {
 	noteH := handlers.NewNoteHandler(database, auditSvc)
 
 	r.GET("/api/v1/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok", "app": "Shanta"})
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "app": "Shanta", "db": "postgres"})
 	})
 
 	api := r.Group("/api/v1")

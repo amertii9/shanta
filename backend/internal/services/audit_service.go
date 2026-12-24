@@ -8,7 +8,7 @@ import (
 	"shanta-sira/backend/internal/models"
 
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
+	mongo "shanta-sira/backend/internal/pgstore"
 )
 
 // AuditService persists immutable audit entries for financial and security actions.

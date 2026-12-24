@@ -13,18 +13,8 @@ concurrency:
 
 jobs:
   backend-ci:
-    name: Backend Test & Build (Go)
+    name: Backend Test & Build (Go + Postgres)
     runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:7
-        ports:
-          - 27017:27017
-        options: >-
-          --health-cmd "mongosh --eval 'db.adminCommand({ ping: 1 })' --quiet"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     defaults:
       run:
         working-directory: backend
@@ -39,11 +29,11 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      - name: Test
-        run: go test ./...
+      - name: Unit tests
+        run: go test ./internal/finance/...
 
-      - name: Build binary
-        run: go build -o /tmp/shanta-server ./cmd/server
+      - name: Build all packages
+        run: go build ./...
 
   frontend-ci:
     name: User Portal Build

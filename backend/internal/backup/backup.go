@@ -12,7 +12,7 @@ import (
 	"shanta-sira/backend/internal/db"
 
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
+	mongo "shanta-sira/backend/internal/pgstore"
 )
 
 var allCollections = []string{

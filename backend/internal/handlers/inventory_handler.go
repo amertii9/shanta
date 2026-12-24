@@ -17,8 +17,8 @@ import (
 	"github.com/shopspring/decimal"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	mongo "shanta-sira/backend/internal/pgstore"
+	"shanta-sira/backend/internal/pgstore/options"
 )
 
 // InventoryHandler manages personal product purchases, landed-cost expense allocations, and inventory batches.

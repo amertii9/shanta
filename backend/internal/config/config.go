@@ -11,6 +11,7 @@ import (
 // Config holds application runtime configuration loaded from environment variables.
 type Config struct {
 	Port           string
+	DatabaseURL    string
 	MongoURI       string
 	MongoDB        string
 	JWTSecret      string
@@ -35,7 +36,16 @@ func Load() *Config {
 		}
 	}
 
-	origins := []string{"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"}
+	origins := []string{
+		"http://localhost:5173",
+		"http://127.0.0.1:5173",
+		"http://localhost:5174",
+		"http://127.0.0.1:5174",
+		"https://shantaa.vercel.app",
+		"https://shanta-admin.vercel.app",
+		"https://shanta-sira.vercel.app",
+		"https://shanta-sira-admin.vercel.app",
+	}
 	if raw := os.Getenv("ALLOWED_ORIGINS"); raw != "" {
 		parts := strings.Split(raw, ",")
 		var cleaned []string
@@ -49,8 +59,24 @@ func Load() *Config {
 		}
 	}
 
+	uploadDir := getEnv("UPLOAD_DIR", "./uploads")
+	backupDir := getEnv("BACKUP_DIR", "./backups")
+	if os.Getenv("VERCEL") != "" {
+		uploadDir = getEnv("UPLOAD_DIR", "/tmp/shanta_uploads")
+		backupDir = getEnv("BACKUP_DIR", "/tmp/shanta_backups")
+	}
+
+	dbURL := getEnv("DATABASE_URL", "")
+	if dbURL == "" {
+		dbURL = getEnv("POSTGRES_URL", "")
+	}
+	if dbURL == "" {
+		dbURL = getEnv("DATABASE_URL_UNPOOLED", "")
+	}
+
 	return &Config{
 		Port:           getEnv("PORT", "8080"),
+		DatabaseURL:    dbURL,
 		MongoURI:       getEnv("MONGO_URI", "mongodb://127.0.0.1:27017"),
 		MongoDB:        getEnv("MONGO_DB", "shanta_sira"),
 		JWTSecret:      getEnv("JWT_SECRET", "shanta-sira-dev-jwt-secret-key"),
@@ -59,8 +85,8 @@ func Load() *Config {
 		AdminEmail:     getEnv("ADMIN_EMAIL", "admin@shantasira.com"),
 		AdminPassword:  getEnv("ADMIN_PASSWORD", "ChangeMe123!"),
 		AdminFullName:  getEnv("ADMIN_FULL_NAME", "Shanta Admin"),
-		UploadDir:      getEnv("UPLOAD_DIR", "./uploads"),
-		BackupDir:      getEnv("BACKUP_DIR", "./backups"),
+		UploadDir:      uploadDir,
+		BackupDir:      backupDir,
 		AllowedOrigins: origins,
 	}
 }

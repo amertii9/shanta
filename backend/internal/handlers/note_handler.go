@@ -16,8 +16,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	mongo "shanta-sira/backend/internal/pgstore"
+	"shanta-sira/backend/internal/pgstore/options"
 )
 
 // NoteHandler manages order-taking notes for Dubai purchasing and Ethiopia resale.
