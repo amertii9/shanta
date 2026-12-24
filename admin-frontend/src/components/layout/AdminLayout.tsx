@@ -148,9 +148,9 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   return (
-    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-dash-canvas text-dash-text">
+    <div className="flex min-h-[100dvh] w-full max-w-full overflow-x-clip bg-dash-canvas text-dash-text">
       <aside className="hidden w-[256px] shrink-0 border-r border-dash-divider bg-dash-surface lg:block">
-        <div className="sticky top-0 h-screen">{sidebar}</div>
+        <div className="sticky top-0 h-[100dvh]">{sidebar}</div>
       </aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex h-[100dvh] lg:hidden" role="dialog" aria-modal="true">
@@ -165,7 +165,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-dash-divider bg-dash-canvas/90 px-4 py-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-dash-divider bg-dash-canvas/90 px-4 pb-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
@@ -183,7 +183,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
 
           <div className="flex items-center gap-2.5">
             <a
-              href="http://localhost:5173/"
+              href={window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:5173/' : 'https://shantaa.vercel.app/'}
               target="_blank"
               rel="noreferrer"
               className="hidden whitespace-nowrap rounded-[8px] border border-dash-border bg-dash-surface px-3.5 py-2 text-xs font-semibold text-dash-text transition hover:border-[#6C72FF]/50 hover:bg-dash-surfaceAlt sm:inline-block"
@@ -193,7 +193,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           </div>
         </header>
 
-        <main className="flex-1 px-4 pb-8 pt-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="min-w-0 flex-1 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

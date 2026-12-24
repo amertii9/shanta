@@ -337,9 +337,9 @@ export const Modal: React.FC<{
 }> = ({ open, onClose, title, children, maxWidth = 'max-w-xl', error, onClearError }) => {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-lg sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-slate-950/75 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-lg sm:p-4">
       <div
-        className={`relative max-h-[90dvh] w-full ${maxWidth} overflow-y-auto rounded-2xl border border-dash-border bg-dash-surface p-4 shadow-glass ring-1 ring-[#6C72FF]/25 sm:p-6`}
+        className={`relative my-auto max-h-[90dvh] w-full ${maxWidth} overflow-y-auto overscroll-contain rounded-2xl border border-dash-border bg-dash-surface p-4 shadow-glass ring-1 ring-[#6C72FF]/25 sm:p-6`}
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-[#3A36DB] via-[#CB3CFF] to-[#06B6D4]" />
         <div className="mb-4 flex items-center justify-between border-b border-dash-divider pb-3.5">
@@ -375,7 +375,7 @@ export const ConfirmDialog: React.FC<{
   return (
     <Modal open={open} onClose={onCancel} title={title} maxWidth="max-w-md">
       <p className="text-sm text-dash-muted">{message}</p>
-      <div className="mt-6 flex justify-end gap-3">
+      <div className="mt-6 flex flex-wrap-reverse justify-end gap-2.5 sm:gap-3">
         <Button variant="secondary" onClick={onCancel} disabled={loading}>
           {t('Cancel')}
         </Button>

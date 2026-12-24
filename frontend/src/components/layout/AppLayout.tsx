@@ -140,13 +140,13 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen && !notifOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, notifOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -418,10 +418,10 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
   );
 
   return (
-    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-dash-canvas text-dash-text">
+    <div className="flex min-h-[100dvh] w-full max-w-full overflow-x-clip bg-dash-canvas text-dash-text">
       {/* Fixed Left Sidebar */}
       <aside className="hidden w-[256px] shrink-0 border-r border-dash-divider bg-dash-surface lg:block">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
+        <div className="sticky top-0 h-[100dvh]">{sidebarContent}</div>
       </aside>
 
       {/* Mobile Drawer */}
@@ -445,7 +445,7 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
       {/* Right Main Column */}
       <div className="flex min-w-0 flex-1 flex-col bg-dash-canvas">
         {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-30 flex flex-col gap-2.5 border-b border-dash-divider bg-dash-surface/95 px-4 py-3 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-30 flex flex-col gap-2.5 border-b border-dash-divider bg-dash-surface/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md lg:hidden">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <button
@@ -586,7 +586,7 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
         </header>
 
         {/* Main Workspace Canvas */}
-        <main className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:py-7">
+        <main className="min-w-0 flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:px-8 lg:py-7">
           {children}
         </main>
       </div>
@@ -598,7 +598,7 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
             className="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-md"
             onClick={() => setNotifOpen(false)}
           />
-          <div className="dash-glass fixed right-4 top-16 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-[14px] border p-4 shadow-glass lg:right-8 lg:top-20">
+          <div className="dash-glass fixed right-4 top-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))] z-50 w-[min(22rem,calc(100vw-2rem))] overscroll-contain rounded-[14px] border p-4 shadow-glass lg:right-8 lg:top-20">
             <div className="mb-3 flex items-center justify-between border-b border-dash-divider pb-2.5">
               <span className="text-sm font-semibold text-dash-text">{t('Notifications')}</span>
               {pendingApprovals.length > 0 ? (
@@ -659,7 +659,7 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
       {!mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="fixed inset-x-2.5 bottom-2.5 z-40 flex items-center justify-between gap-1 rounded-full border border-dash-border bg-dash-surface/95 px-2 py-1.5 shadow-glass backdrop-blur-md lg:hidden"
+          className="fixed inset-x-2.5 bottom-[max(0.625rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-1 rounded-full border border-dash-border bg-dash-surface/95 px-2 py-1.5 shadow-glass backdrop-blur-md lg:hidden"
         >
           <NavLink
             to="/"

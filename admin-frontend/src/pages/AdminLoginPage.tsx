@@ -26,7 +26,7 @@ export const AdminLoginPage: React.FC = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-dash-canvas p-4">
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-x-clip bg-dash-canvas px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
       <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#3A36DB]/20 blur-[120px]" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-[#CB3CFF]/15 blur-[120px]" />
 
