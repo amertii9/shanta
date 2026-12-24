@@ -1,0 +1,8 @@
+.env
+uploads/*
+!uploads/.gitkeep
+backups/*
+!backups/.gitkeep
+*.exe
+*.test
+*.log

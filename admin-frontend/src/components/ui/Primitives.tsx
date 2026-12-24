@@ -1,0 +1,270 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertCircle, Loader2, Moon, Sun, X } from 'lucide-react';
+import { useLanguage } from '@shared/context/LanguageContext';
+import { useTheme } from '@shared/context/ThemeContext';
+import { LANGUAGE_META, type Language } from '@shared/i18n';
+
+export const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = '',
+}) => (
+  <div
+    className={`dash-card rounded-[14px] transition-colors duration-200 ease-smooth hover:border-[#6C72FF]/45 ${className}`}
+  >
+    {children}
+  </div>
+);
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  size?: 'sm' | 'md';
+}
+
+export const Button: React.FC<ButtonProps> = ({
+  variant = 'primary',
+  size = 'md',
+  className = '',
+  children,
+  onPointerDown,
+  ...props
+}) => {
+  const [tapAnimating, setTapAnimating] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const triggerTap = () => {
+    if (props.disabled) return;
+    setTapAnimating(false);
+    window.requestAnimationFrame(() => {
+      setTapAnimating(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setTapAnimating(false), 460);
+    });
+  };
+
+  const base =
+    'group relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-[8px] font-semibold text-center transition-all duration-200 ease-smooth disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:scale-100 disabled:hover:shadow-none';
+  const sizes = {
+    sm: 'px-3 py-1.5 text-xs',
+    md: 'px-4 py-2.5 text-sm',
+  };
+  const variants = {
+    primary:
+      'bg-[#3A36DB] text-white hover:bg-[#4945EC] hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-[0_6px_20px_rgba(58,54,219,0.45)] active:bg-[#4945EC] active:shadow-[0_6px_20px_rgba(58,54,219,0.45)]',
+    secondary:
+      'border border-dash-border bg-dash-input text-dash-text hover:-translate-y-0.5 hover:border-[#6C72FF]/60 hover:bg-dash-surfaceAlt hover:shadow-[0_4px_14px_rgba(108,114,255,0.16)] active:border-[#6C72FF]/60 active:bg-dash-surfaceAlt active:shadow-[0_4px_14px_rgba(108,114,255,0.2)]',
+    danger:
+      'border border-dash-danger/35 bg-dash-danger/15 text-dash-danger hover:-translate-y-0.5 hover:border-dash-danger/60 hover:bg-dash-danger/25 hover:shadow-[0_4px_14px_rgba(255,90,101,0.25)] active:border-dash-danger/60 active:bg-dash-danger/25',
+    ghost:
+      'dash-ghost-hover text-dash-muted hover:scale-105 hover:text-dash-text active:bg-dash-surfaceAlt active:text-dash-text',
+  };
+  return (
+    <button
+      onPointerDown={(e) => {
+        triggerTap();
+        onPointerDown?.(e);
+      }}
+      className={`${base} ${sizes[size]} ${variants[variant]} ${
+        tapAnimating ? 'dash-tap-pop' : ''
+      } ${className}`}
+      {...props}
+    >
+      {variant === 'primary' && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-full ${
+            tapAnimating ? 'dash-sheen-active' : ''
+          }`}
+        />
+      )}
+      {children}
+    </button>
+  );
+};
+
+export const LanguageSwitcher: React.FC<{
+  compact?: boolean;
+  className?: string;
+}> = ({ compact = false, className = '' }) => {
+  const { lang, setLang } = useLanguage();
+  const options: Language[] = ['en', 'am', 'om'];
+
+  return (
+    <div
+      role="group"
+      aria-label="Language selector"
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border border-dash-border bg-dash-surface p-0.5 text-xs font-semibold ${className}`}
+    >
+      {options.map((code) => {
+        const active = lang === code;
+        const meta = LANGUAGE_META[code];
+        return (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setLang(code)}
+            title={meta.nativeName}
+            className={`rounded-full transition-all duration-200 hover:scale-[1.05] active:scale-95 ${
+              compact ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1 text-xs'
+            } ${
+              active
+                ? 'bg-dash-active text-dash-text ring-1 ring-[#6C72FF]/45'
+                : 'text-dash-muted hover:bg-dash-surfaceAlt/60 hover:text-dash-text'
+            }`}
+          >
+            {meta.code}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+export const ThemeToggle: React.FC<{
+  variant?: 'icon' | 'pill';
+  className?: string;
+}> = ({ variant = 'icon', className = '' }) => {
+  const { isLight, toggleTheme, setTheme } = useTheme();
+  const { t } = useLanguage();
+
+  if (variant === 'pill') {
+    return (
+      <div
+        role="group"
+        aria-label="Theme mode"
+        className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-dash-border bg-dash-input p-1 text-xs font-semibold ${className}`}
+      >
+        <button
+          type="button"
+          onClick={() => setTheme('dark')}
+          className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 transition-all duration-200 hover:scale-[1.03] active:scale-95 ${
+            !isLight
+              ? 'bg-dash-active text-dash-text ring-1 ring-[#6C72FF]/40'
+              : 'text-dash-muted hover:bg-dash-surfaceAlt/60 hover:text-dash-text'
+          }`}
+        >
+          <Moon className="h-3.5 w-3.5 text-[#6C72FF]" />
+          <span>{t('Dark')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTheme('light')}
+          className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 transition-all duration-200 hover:scale-[1.03] active:scale-95 ${
+            isLight
+              ? 'bg-dash-active text-dash-text ring-1 ring-[#6C72FF]/40'
+              : 'text-dash-muted hover:bg-dash-surfaceAlt/60 hover:text-dash-text'
+          }`}
+        >
+          <Sun className="h-3.5 w-3.5 text-amber-500" />
+          <span>{t('Light')}</span>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      title={isLight ? t('Switch to Dark Mode') : t('Switch to Light Mode')}
+      aria-label={isLight ? t('Switch to Dark Mode') : t('Switch to Light Mode')}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-dash-border bg-dash-surface text-dash-muted transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6C72FF]/50 hover:text-dash-text hover:shadow-[0_4px_12px_rgba(108,114,255,0.2)] active:translate-y-0 ${className}`}
+    >
+      {isLight ? (
+        <Moon className="h-4 w-4 text-dash-primaryText" />
+      ) : (
+        <Sun className="h-4 w-4 text-amber-400" />
+      )}
+    </button>
+  );
+};
+
+export const LoadingState: React.FC<{ label?: string }> = ({ label }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-col items-center justify-center py-16 text-dash-muted">
+      <Loader2 className="h-7 w-7 animate-spin text-dash-primaryText" />
+      <p className="mt-3 text-sm font-medium">{label || t('Loading...')}</p>
+    </div>
+  );
+};
+
+export const ErrorBanner: React.FC<{ message: string; onDismiss?: () => void }> = ({
+  message,
+  onDismiss,
+}) => (
+  <div className="flex items-center justify-between gap-3 rounded-xl border border-dash-danger/30 bg-dash-danger/12 px-4 py-3 text-sm text-dash-danger">
+    <div className="flex items-center gap-2">
+      <AlertCircle className="h-4 w-4 shrink-0" />
+      <span>{message}</span>
+    </div>
+    {onDismiss && (
+      <button onClick={onDismiss} className="rounded-lg p-1 hover:bg-dash-danger/20">
+        <X className="h-4 w-4" />
+      </button>
+    )}
+  </div>
+);
+
+export const Modal: React.FC<{
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+  maxWidth?: string;
+  error?: string;
+  onClearError?: () => void;
+}> = ({ open, onClose, title, children, maxWidth = 'max-w-lg', error, onClearError }) => {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-lg sm:p-4">
+      <div className={`max-h-[90dvh] w-full ${maxWidth} overflow-y-auto rounded-2xl border border-dash-border bg-dash-surface p-4 shadow-glass ring-1 ring-[#6C72FF]/20 sm:p-6`}>
+        <div className="mb-4 flex items-center justify-between border-b border-dash-divider pb-3.5">
+          <h2 className="text-lg font-semibold text-dash-text">{title}</h2>
+          <button
+            onClick={onClose}
+            className="dash-ghost-hover rounded-lg p-1.5 text-dash-muted hover:text-dash-text"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        {error && (
+          <div className="mb-4">
+            <ErrorBanner message={error} onDismiss={onClearError} />
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+};
+
+export const ConfirmDialog: React.FC<{
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  loading?: boolean;
+}> = ({ open, title, message, confirmLabel, onConfirm, onCancel, loading }) => {
+  const { t } = useLanguage();
+  return (
+    <Modal open={open} onClose={onCancel} title={title} maxWidth="max-w-md">
+      <p className="text-sm text-dash-muted">{message}</p>
+      <div className="mt-6 flex justify-end gap-3">
+        <Button variant="secondary" onClick={onCancel} disabled={loading}>
+          {t('Cancel')}
+        </Button>
+        <Button variant="danger" onClick={onConfirm} disabled={loading}>
+          {loading ? t('Processing...') : confirmLabel || t('Confirm')}
+        </Button>
+      </div>
+    </Modal>
+  );
+};

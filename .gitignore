@@ -1,0 +1,16 @@
+.env
+.env.local
+.env.*.local
+uploads/*
+!uploads/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
+backups/*
+!backups/.gitkeep
+backend/backups/*
+!backend/backups/.gitkeep
+node_modules/
+dist/
+.vercel/
+*.tsbuildinfo
+*.exe

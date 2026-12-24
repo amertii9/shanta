@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link id="app-favicon" rel="icon" type="image/jpeg" href="/logo2.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('shanta_sira_theme');
+          var mode = t === 'light' ? 'light' : 'dark';
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(mode);
+          var fav = document.getElementById('app-favicon');
+          if (fav) fav.setAttribute('href', mode === 'light' ? '/logo1.jpg' : '/logo2.jpg');
+          var l = localStorage.getItem('shanta_sira_lang');
+          if (l === 'en' || l === 'am' || l === 'om') {
+            document.documentElement.lang = l;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>Shanta — Business &amp; Operations Analytics</title>
+  </head>
+  <body class="bg-dash-canvas text-dash-text antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

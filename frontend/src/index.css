@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  html.dark {
+    color-scheme: dark;
+    --dash-canvas: 8 16 40;
+    --dash-surface: 11 23 57;
+    --dash-surface-alt: 16 25 53;
+    --dash-input: 10 19 48;
+    --dash-active: 23 37 84;
+    --dash-border: 52 59 79;
+    --dash-divider: 26 35 58;
+    --dash-text: 255 255 255;
+    --dash-muted: 174 185 225;
+    --dash-primary-text: 108 114 255;
+    --dash-accent-text: 203 60 255;
+    --dash-success: 20 202 116;
+    --dash-danger: 255 90 101;
+    --dash-warning: 252 211 77;
+    --dash-card-border: rgba(255, 255, 255, 0.08);
+    --dash-hover-row: rgba(255, 255, 255, 0.03);
+    --dash-hover-ghost: rgba(255, 255, 255, 0.06);
+    --dash-glass-bg: rgba(11, 23, 57, 0.9);
+    --dash-glass-border: rgba(255, 255, 255, 0.14);
+    --dash-glass-shadow: 0 12px 32px rgba(4, 9, 24, 0.55);
+    --dash-scroll-thumb: #232D4D;
+    --dash-scroll-thumb-hover: #343B4F;
+  }
+
+  html.light {
+    color-scheme: light;
+    --dash-canvas: 244 247 254;
+    --dash-surface: 255 255 255;
+    --dash-surface-alt: 238 242 255;
+    --dash-input: 248 250 252;
+    --dash-active: 224 231 255;
+    --dash-border: 203 213 225;
+    --dash-divider: 226 232 240;
+    --dash-text: 15 23 42;
+    --dash-muted: 100 116 139;
+    --dash-primary-text: 58 54 219;
+    --dash-accent-text: 147 51 234;
+    --dash-success: 5 150 105;
+    --dash-danger: 225 29 72;
+    --dash-warning: 180 83 9;
+    --dash-card-border: rgba(15, 23, 42, 0.08);
+    --dash-hover-row: rgba(58, 54, 219, 0.04);
+    --dash-hover-ghost: rgba(15, 23, 42, 0.05);
+    --dash-glass-bg: rgba(255, 255, 255, 0.94);
+    --dash-glass-border: rgba(15, 23, 42, 0.1);
+    --dash-glass-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+    --dash-scroll-thumb: #CBD5E1;
+    --dash-scroll-thumb-hover: #94A3B8;
+  }
+
+  html {
+    background-color: rgb(var(--dash-canvas));
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Ethiopic', 'Nyala', 'Abyssinica SIL', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: rgb(var(--dash-canvas));
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(58, 54, 219, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(203, 60, 255, 0.1), transparent 34%),
+      radial-gradient(circle at 75% 88%, rgba(6, 182, 212, 0.09), transparent 38%);
+    background-attachment: fixed;
+    color: rgb(var(--dash-text));
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html.light body {
+    background-image:
+      radial-gradient(circle at 10% 6%, rgba(99, 102, 241, 0.1), transparent 36%),
+      radial-gradient(circle at 90% 10%, rgba(236, 72, 153, 0.08), transparent 34%),
+      radial-gradient(circle at 80% 90%, rgba(16, 185, 129, 0.08), transparent 38%);
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: rgb(var(--dash-input));
+    color: rgb(var(--dash-text));
+    border-color: rgb(var(--dash-border));
+    transition: border-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1),
+      background-color 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--dash-muted) / 0.65);
+  }
+
+  select option {
+    background-color: rgb(var(--dash-surface));
+    color: rgb(var(--dash-text));
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #6C72FF;
+    box-shadow: 0 0 0 3px rgba(108, 114, 255, 0.22);
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+      color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      filter 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  @media (hover: hover) {
+    button:not(:disabled):hover {
+      filter: brightness(1.06);
+    }
+  }
+
+  button:not(:disabled):active {
+    scale: 0.96;
+    filter: brightness(1.1);
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    button:not(:disabled):active {
+      box-shadow: 0 0 0 3px rgba(108, 114, 255, 0.22);
+    }
+  }
+}
+
+@keyframes dash-tap-pop {
+  0% {
+    scale: 0.96;
+  }
+  50% {
+    scale: 1.03;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes dash-sheen-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.dash-tap-pop {
+  animation: dash-tap-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dash-sheen-active {
+  animation: dash-sheen-sweep 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@layer utilities {
+  .dash-transition {
+    transition-property: all;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dash-glass {
+    background: var(--dash-glass-bg);
+    border-color: var(--dash-glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .dash-card {
+    background-color: rgb(var(--dash-surface));
+    border: 1px solid var(--dash-card-border);
+    box-shadow: 0 4px 18px rgba(4, 9, 24, 0.12);
+  }
+
+  html.light .dash-card {
+    box-shadow: 0 4px 18px rgba(58, 54, 219, 0.05);
+  }
+
+  .dash-row-hover:hover {
+    background-color: var(--dash-hover-row);
+  }
+
+  .dash-ghost-hover:hover {
+    background-color: var(--dash-hover-ghost);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--dash-canvas));
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dash-scroll-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dash-scroll-thumb-hover);
+}
